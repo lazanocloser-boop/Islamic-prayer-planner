@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Prayer Planner">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0C1320">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" id="ati" href="">
+<title>Prayer Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:#0C1320;overflow:hidden;}
+body{
+  font-family:'Lora',Georgia,serif;color:#E2CEAA;background:#0C1320;
+  display:flex;flex-direction:column;
+  height:100vh;height:-webkit-fill-available;
+}
+/* ── Header ── */
+#hdr{
+  background:linear-gradient(180deg,#0F1E35 0%,#0C1320 100%);
+  border-bottom:1px solid rgba(201,164,85,.2);
+  padding-top:env(safe-area-inset-top,0);flex-shrink:0;z-index:10;
+}
+.hi{padding:12px 16px 0;}
+.ht{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.loc{font-size:10px;color:#6A85A8;letter-spacing:.8px;background:rgba(255,255,255,.05);
+  padding:3px 8px;border-radius:12px;border:1px solid rgba(255,255,255,.07);}
+.bis{font-size:13px;color:#C9A455;font-family:serif;opacity:.8;}
+.hm{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:8px;}
+.nb{background:rgba(201,164,85,.1);border:1px solid rgba(201,164,85,.3);color:#C9A455;
+  width:32px;height:32px;border-radius:50%;font-size:20px;display:flex;
+  align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;border:none;
+  outline:none;}
+.hd{text-align:center;}
+.hday{font-family:'Cinzel',serif;font-size:17px;letter-spacing:2px;color:#E2CEAA;}
+.hdstr{font-size:11px;color:#6A85A8;margin-top:2px;}
+.hhijri{font-size:10px;color:#C9A455;margin-top:2px;font-style:italic;opacity:.8;}
+.cnt{display:flex;align-items:center;justify-content:center;padding:4px 0 6px;}
+.cb{font-size:11px;color:#E2CEAA;background:rgba(201,164,85,.12);border:1px solid rgba(201,164,85,.25);
+  padding:3px 12px;border-radius:12px;letter-spacing:.3px;}
+.cb b{color:#C9A455;}
+.pr{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;padding:0 8px 10px;}
+.tp{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:#0A1628;background:#C9A455;
+  padding:2px 8px;border-radius:8px;font-family:'Cinzel',serif;font-weight:600;}
+.jb{background:transparent;border:1px solid rgba(201,164,85,.35);color:#C9A455;
+  padding:2px 8px;border-radius:8px;cursor:pointer;font-size:10px;-webkit-tap-highlight-color:transparent;}
+.mt{font-size:10px;color:rgba(106,133,168,.8);background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.06);padding:2px 6px;border-radius:7px;
+  font-family:'Courier New',monospace;}
+
+/* ── Banners ── */
+#nb-banner{
+  display:none;background:rgba(201,164,85,.1);border-bottom:1px solid rgba(201,164,85,.2);
+  padding:10px 14px;align-items:center;gap:10px;font-size:12px;color:#C9A455;
+}
+#nb-banner button.allow{background:#C9A455;color:#0C1320;border:none;padding:5px 12px;
+  border-radius:12px;font-size:11px;font-weight:600;cursor:pointer;
+  font-family:'Cinzel',serif;white-space:nowrap;}
+#nb-banner button.dis{background:transparent;color:rgba(201,164,85,.4);border:none;
+  font-size:18px;cursor:pointer;margin-left:auto;padding:0 2px;line-height:1;}
+#install-tip{
+  display:none;background:rgba(30,50,90,.8);border-bottom:1px solid rgba(201,164,85,.15);
+  padding:10px 14px;font-size:11px;color:#C9A455;line-height:1.55;
+}
+#install-tip b{color:#E2CEAA;}
+
+/* ── Calendar ── */
+#cw{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+.ci{position:relative;display:flex;}
+.tg{width:52px;flex-shrink:0;position:relative;}
+.hl{position:absolute;right:8px;transform:translateY(-50%);font-size:10px;
+  color:rgba(106,133,168,.5);font-family:'Courier New',monospace;white-space:nowrap;user-select:none;}
+.ga{flex:1;position:relative;border-left:1px solid rgba(255,255,255,.06);}
+.gl{position:absolute;left:0;right:0;height:1px;background:rgba(255,255,255,.06);pointer-events:none;}
+.ghl{position:absolute;left:0;right:0;height:1px;background:rgba(255,255,255,.025);pointer-events:none;}
+
+/* Prayer blocks */
+.pb{position:absolute;left:6px;right:6px;height:38px;border-radius:5px;
+  display:flex;align-items:center;padding:0 10px;gap:8px;z-index:3;
+  box-shadow:0 2px 12px rgba(0,0,0,.4);}
+.pi{font-size:15px;line-height:1;}
+.pn{font-family:'Cinzel',serif;font-size:12px;letter-spacing:1.8px;text-transform:uppercase;font-weight:600;flex:1;}
+.pt{font-family:'Courier New',monospace;font-size:12px;color:rgba(255,255,255,.75);font-weight:bold;flex-shrink:0;}
+.pmk{font-size:9px;color:rgba(255,255,255,.3);letter-spacing:1px;text-transform:uppercase;}
+
+/* Slot blocks */
+.sb{position:absolute;left:6px;right:6px;z-index:1;border-radius:4px;overflow:hidden;
+  border:1px dashed rgba(255,255,255,.08);border-left:2px dashed rgba(255,255,255,.12);
+  transition:background .15s;}
+.sb.hv{background:rgba(201,164,85,.07);border-color:rgba(201,164,85,.2);border-left-color:rgba(201,164,85,.45);}
+.sl{position:absolute;top:5px;left:8px;font-size:9px;letter-spacing:1.2px;
+  text-transform:uppercase;color:rgba(106,133,168,.7);font-family:'Cinzel',serif;
+  pointer-events:none;z-index:1;white-space:nowrap;}
+.sta{position:absolute;left:0;bottom:0;right:0;background:transparent;border:none;
+  outline:none;color:#D8C8A8;font-size:12px;font-family:'Lora',Georgia,serif;
+  line-height:1.5;padding:3px 8px;resize:none;caret-color:#C9A455;
+  overflow:auto;-webkit-overflow-scrolling:touch;}
+.sta::placeholder{color:rgba(106,133,168,.4);}
+.sta.sm{font-size:11px;padding:2px 6px;}
+
+/* Now line */
+.nl{position:absolute;left:0;right:0;z-index:5;display:flex;align-items:center;pointer-events:none;}
+.nd{width:8px;height:8px;border-radius:50%;background:#E05050;flex-shrink:0;margin-left:-4px;}
+.nb2{flex:1;height:1.5px;background:#E05050;opacity:.8;}
+
+/* Footer */
+#footer{text-align:center;padding:8px;
+  padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid rgba(255,255,255,.04);font-size:10px;
+  color:rgba(106,133,168,.4);letter-spacing:.5px;flex-shrink:0;}
+</style>
+</head>
+<body>
+
+<div id="hdr">
+  <div class="hi">
+    <div class="ht">
+      <span class="loc">📍 Apopka, FL</span>
+      <span class="bis">بِسْمِ اللهِ</span>
+    </div>
+    <div class="hm">
+      <button class="nb" id="pb">‹</button>
+      <div class="hd">
+        <div class="hday" id="hday"></div>
+        <div class="hdstr" id="hdstr"></div>
+        <div class="hhijri" id="hhijri"></div>
+      </div>
+      <button class="nb" id="fwb">›</button>
+    </div>
+    <div class="cnt" id="cnt"></div>
+    <div class="pr" id="pr"></div>
+  </div>
+</div>
+
+<div id="nb-banner">
+  <span>🔔 Enable prayer notifications</span>
+  <button class="allow" id="allow-btn">Allow</button>
+  <button class="dis" id="dis-btn">×</button>
+</div>
+
+<div id="install-tip">
+  📱 To get notifications: tap <b>Share → Add to Home Screen</b> in Safari, then open from your home screen.
+</div>
+
+<div id="cw">
+  <div class="ci" id="ci">
+    <div class="tg" id="tg"></div>
+    <div class="ga" id="ga"></div>
+  </div>
+</div>
+
+<div id="footer">Auto-saved · ISNA Method · Apopka, FL</div>
+
+<script>
+'use strict';
+
+/* ═══ PRAYER MATH ═══════════════════════════════════════════════════════════ */
+const LAT=28.6936,LNG=-81.5123,R=Math.PI/180;
+const ds=d=>Math.sin(d*R),dc=d=>Math.cos(d*R),da=x=>Math.asin(x)/R;
+const dA=x=>Math.acos(x)/R,dA2=(y,x)=>Math.atan2(y,x)/R;
+const fixH=h=>{h=h%24;return h<0?h+24:h;};
+function toJD(y,mo,d){
+  if(mo<=2){y--;mo+=12;}
+  const A=Math.floor(y/100),B=2-A+Math.floor(A/4);
+  return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(mo+1))+d+B-1524.5;
+}
+function sunPos(jd){
+  const D=jd-2451545,g=357.529+.9856*D,q=280.459+.9856*D,
+        L=q+1.915*ds(g)+.02*ds(2*g),e=23.439-3.6e-7*D,
+        RA=dA2(dc(e)*ds(L),dc(L))/15;
+  return{dec:da(ds(e)*ds(L)),eq:q/15-fixH(RA)};
+}
+function hAng(lat,dec,ang){
+  const v=(-ds(ang)-ds(lat)*ds(dec))/(dc(lat)*dc(dec));
+  return Math.abs(v)>=1?NaN:dA(v)/15;
+}
+function asrA(lat,dec,f){return dA(1/(f+Math.tan(Math.abs(lat-dec)*R)));}
+function fmtH(h){
+  if(isNaN(h))return'N/A';h=fixH(h);
+  const hh=Math.floor(h);let mm=Math.round((h-hh)*60);
+  if(mm===60)return String(hh+1).padStart(2,'0')+':00';
+  return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+}
+function calcTimes(date){
+  const tz=-date.getTimezoneOffset()/60,
+        jd=toJD(date.getFullYear(),date.getMonth()+1,date.getDate()),
+        {dec,eq}=sunPos(jd),mid=12+tz-LNG/15-eq;
+  return{
+    Fajr:   fmtH(mid-hAng(LAT,dec,15)),
+    Sunrise:fmtH(mid-hAng(LAT,dec,.8333)),
+    Dhuhr:  fmtH(mid),
+    Asr:    fmtH(mid+hAng(LAT,dec,-asrA(LAT,dec,1))),
+    Maghrib:fmtH(mid+hAng(LAT,dec,.8333)),
+    Isha:   fmtH(mid+hAng(LAT,dec,15)),
+  };
+}
+
+/* ═══ HIJRI ══════════════════════════════════════════════════════════════════ */
+const HM=['Muharram','Safar',"Rabi' al-Awwal","Rabi' al-Thani",'Jumada al-Ula',
+  'Jumada al-Akhirah','Rajab',"Sha'ban",'Ramadan','Shawwal',"Dhul Qi'dah",'Dhul Hijjah'];
+function toHijri(date){
+  let jd=Math.floor(toJD(date.getFullYear(),date.getMonth()+1,date.getDate()))+.5;
+  let l=jd-1948440+10632;const n=Math.floor((l-1)/10631);l=l-10631*n+354;
+  const j=Math.floor((10985-l)/5316)*Math.floor(50*l/17719)+Math.floor(l/5670)*Math.floor(43*l/15238);
+  l=l-Math.floor((30-j)/15)*Math.floor(17719*j/50)-Math.floor(j/16)*Math.floor(15238*j/43)+29;
+  const mo=Math.floor(24*l/709),dy=l-Math.floor(709*mo/24),yr=30*n+j-30;
+  return`${dy} ${HM[mo-1]} ${yr} AH`;
+}
+
+/* ═══ CONFIG ═════════════════════════════════════════════════════════════════ */
+const PRAYERS=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
+const SALAH  =['Fajr','Dhuhr','Asr','Maghrib','Isha'];
+const PM={
+  Fajr:   {icon:'🌙',color:'#B8922A',bg:'linear-gradient(90deg,#2A1F08,#3D2D0A)',bd:'#C9A040',salah:1},
+  Sunrise:{icon:'🌅',color:'#8A7B5A',bg:'linear-gradient(90deg,#1C1A12,#252214)',bd:'#6B5E3A',salah:0},
+  Dhuhr:  {icon:'☀️',color:'#C9A040',bg:'linear-gradient(90deg,#2A2208,#3A2F0A)',bd:'#D4A844',salah:1},
+  Asr:    {icon:'🌤',color:'#6BAA88',bg:'linear-gradient(90deg,#0D2118,#122A1E)',bd:'#4A9070',salah:1},
+  Maghrib:{icon:'🌆',color:'#C07860',bg:'linear-gradient(90deg,#2A150E,#381C12)',bd:'#C07060',salah:1},
+  Isha:   {icon:'🌌',color:'#8090C8',bg:'linear-gradient(90deg,#0E1228,#141830)',bd:'#6070B0',salah:1},
+};
+const SM={
+  'pre-fajr':     {l:'Night / Sleep',     h:'Rest, Tahajjud…'},
+  'fajr-sunrise': {l:'Morning Adhkar',    h:'Quran, dhikr, morning routine…'},
+  'sunrise-dhuhr':{l:'Morning Block',     h:'Deep work, calls, content…'},
+  'dhuhr-asr':    {l:'Midday Block',      h:'Admin, lunch, follow-ups…'},
+  'asr-maghrib':  {l:'Afternoon Block',   h:'Errands, gym, store work…'},
+  'maghrib-isha': {l:'Evening Block',     h:'Family, dinner, wind-down…'},
+  'post-isha':    {l:'Night Block',       h:'Planning, reading, rest…'},
+};
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const PPH=80,PH=38,S=4,E=24,TH=(E-S)*PPH;
+
+/* ═══ HELPERS ════════════════════════════════════════════════════════════════ */
+function to12(t){if(!t||t==='N/A')return t;const[h,m]=t.split(':').map(Number),p=h>=12?'PM':'AM';return`${h%12||12}:${String(m).padStart(2,'0')} ${p}`;}
+function toY(t){if(!t||t==='N/A')return 0;const[h,m]=t.split(':').map(Number);return(h+m/60-S)*PPH;}
+function dKey(d){return d.toISOString().split('T')[0];}
+function addD(d,n){const nd=new Date(d);nd.setDate(nd.getDate()+n);return nd;}
+function isT(d){return d.toDateString()===new Date().toDateString();}
+function hl(h){return h===0?'12 AM':h<12?`${h} AM`:h===12?'12 PM':`${h-12} PM`;}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+/* ═══ STATE ══════════════════════════════════════════════════════════════════ */
+let cd=new Date(),tasks={},ntimers=[];
+
+/* ═══ TASKS ══════════════════════════════════════════════════════════════════ */
+function loadT(){try{tasks=JSON.parse(localStorage.getItem('pt:'+dKey(cd))||'{}');}catch{tasks={};}}
+function saveT(slot,val){tasks[slot]=val;try{localStorage.setItem('pt:'+dKey(cd),JSON.stringify(tasks));}catch{}}
+
+/* ═══ RENDER ═════════════════════════════════════════════════════════════════ */
+function render(){
+  loadT();
+  const T=calcTimes(cd),today=isT(cd);
+
+  // Date header
+  document.getElementById('hday').textContent=DAYS[cd.getDay()];
+  document.getElementById('hdstr').textContent=`${MONTHS[cd.getMonth()]} ${cd.getDate()}, ${cd.getFullYear()}`;
+  document.getElementById('hhijri').textContent=toHijri(cd);
+
+  // Pills row
+  const pr=document.getElementById('pr');pr.innerHTML='';
+  if(today){
+    pr.insertAdjacentHTML('beforeend','<span class="tp">Today</span>');
+  }else{
+    const b=document.createElement('button');b.className='jb';b.textContent='↩ Today';
+    b.onclick=()=>{cd=new Date();render();scrollN();};pr.appendChild(b);
+  }
+  SALAH.forEach(p=>{
+    pr.insertAdjacentHTML('beforeend',`<span class="mt">${PM[p].icon} ${to12(T[p])}</span>`);
+  });
+
+  renderCal(T,today);
+  if(today)scrollN();else document.getElementById('cw').scrollTop=Math.max(0,toY(T.Fajr)-80);
+}
+
+function renderCal(T,today){
+  const tg=document.getElementById('tg'),ga=document.getElementById('ga'),ci=document.getElementById('ci');
+  ci.style.height=TH+'px';tg.style.height=TH+'px';
+
+  // Gutter labels
+  let g='';
+  for(let h=S;h<=E;h++) g+=`<div class="hl" style="top:${(h-S)*PPH}px">${hl(h)}</div>`;
+  tg.innerHTML=g;
+
+  // Grid
+  let html='';
+  for(let i=0;i<=(E-S);i++){
+    html+=`<div class="gl" style="top:${i*PPH}px"></div>`;
+    if(i<(E-S)) html+=`<div class="ghl" style="top:${i*PPH+PPH/2}px"></div>`;
+  }
+
+  // Slots
+  const slots=[
+    {k:'pre-fajr',     t:0,             b:toY(T.Fajr)},
+    {k:'fajr-sunrise', t:toY(T.Fajr)+PH,   b:toY(T.Sunrise)},
+    {k:'sunrise-dhuhr',t:toY(T.Sunrise)+PH, b:toY(T.Dhuhr)},
+    {k:'dhuhr-asr',    t:toY(T.Dhuhr)+PH,   b:toY(T.Asr)},
+    {k:'asr-maghrib',  t:toY(T.Asr)+PH,     b:toY(T.Maghrib)},
+    {k:'maghrib-isha', t:toY(T.Maghrib)+PH, b:toY(T.Isha)},
+    {k:'post-isha',    t:toY(T.Isha)+PH,    b:TH},
+  ];
+  slots.forEach(sl=>{
+    const h=Math.max(0,sl.b-sl.t-2);if(h<4)return;
+    const info=SM[sl.k]||{l:sl.k,h:''};
+    const val=tasks[sl.k]||'',sm=h<50,hc=val?' hv':'';
+    html+=`<div class="sb${hc}" data-k="${sl.k}" style="top:${sl.t+1}px;height:${h}px">
+      ${!sm?`<span class="sl">${info.l}</span>`:''}
+      <textarea class="sta${sm?' sm':''}" data-k="${sl.k}" style="top:${sm?0:18}px"
+        placeholder="${sm?'…':esc(info.h)}">${esc(val)}</textarea>
+    </div>`;
+  });
+
+  // Prayer blocks
+  PRAYERS.forEach(p=>{
+    const m=PM[p],y=toY(T[p]);
+    html+=`<div class="pb" style="top:${y}px;background:${m.bg};border:1px solid ${m.bd}40;border-left:3px solid ${m.bd}">
+      <span class="pi">${m.icon}</span>
+      <span class="pn" style="color:${m.color}">${p}</span>
+      ${!m.salah?'<span class="pmk">marker</span>':''}
+      <span class="pt">${to12(T[p])}</span>
+    </div>`;
+  });
+
+  // Now line
+  if(today){
+    const n=new Date(),y=(n.getHours()+n.getMinutes()/60-S)*PPH;
+    if(y>=0&&y<=TH) html+=`<div class="nl" id="nl" style="top:${y}px"><div class="nd"></div><div class="nb2"></div></div>`;
+  }
+
+  ga.innerHTML=html;
+
+  // Textarea listeners
+  ga.querySelectorAll('.sta').forEach(ta=>{
+    ta.addEventListener('input',e=>{
+      const k=e.target.dataset.k,v=e.target.value;
+      saveT(k,v);
+      e.target.closest('.sb')[v?'classList':'classList'][v?'add':'remove']('hv');
+    });
+  });
+}
+
+function scrollN(){
+  const n=new Date();
+  document.getElementById('cw').scrollTop=Math.max(0,(n.getHours()+n.getMinutes()/60-S)*PPH-200);
+}
+
+/* ═══ COUNTDOWN ══════════════════════════════════════════════════════════════ */
+function updCnt(){
+  const el=document.getElementById('cnt');
+  if(!isT(cd)){el.innerHTML='';return;}
+  const T=calcTimes(new Date()),now=new Date();
+  let next=null;
+  for(const p of SALAH){
+    const[h,m]=T[p].split(':').map(Number);
+    const pt=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,m);
+    if(pt>now){const diff=pt-now;next={p,hrs:Math.floor(diff/3600000),mins:Math.floor((diff%3600000)/60000)};break;}
+  }
+  if(!next){el.innerHTML='<div class="cb">All prayers complete ✓</div>';return;}
+  const str=next.hrs>0?`${next.hrs}h ${next.mins}m`:`${next.mins}m`;
+  el.innerHTML=`<div class="cb">${PM[next.p].icon} Next: <b>${next.p}</b> in ${str}</div>`;
+}
+
+/* ═══ NOTIFICATIONS ══════════════════════════════════════════════════════════ */
+const isStandalone=()=>window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
+
+function setupNotifUI(){
+  const banner=document.getElementById('nb-banner');
+  const tip=document.getElementById('install-tip');
+
+  // Show install tip if iOS but NOT standalone
+  if(isIOS()&&!isStandalone()){
+    tip.style.display='block';return;
+  }
+  // Show permission banner if standalone and not yet granted
+  if(isStandalone()&&Notification.permission==='default'){
+    banner.style.display='flex';
+    document.getElementById('allow-btn').onclick=()=>{
+      Notification.requestPermission().then(p=>{
+        banner.style.display='none';
+        if(p==='granted')scheduleNotifs(calcTimes(new Date()));
+      });
+    };
+    document.getElementById('dis-btn').onclick=()=>banner.style.display='none';
+  }
+  // Already granted — schedule immediately
+  if(Notification.permission==='granted') scheduleNotifs(calcTimes(new Date()));
+}
+
+function scheduleNotifs(T){
+  ntimers.forEach(clearTimeout);ntimers=[];
+  const now=Date.now(),d=new Date();
+  SALAH.forEach(p=>{
+    const[h,m]=T[p].split(':').map(Number);
+    const pMs=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m,0).getTime();
+    const wMs=pMs-15*60*1000;
+    if(wMs>now) ntimers.push(setTimeout(()=>sendN(
+      `${p} in 15 minutes`,
+      `${to12(T[p])} — Time to wrap up, Zano.`,
+      `${p}-w`,[100,50,100],false),wMs-now));
+    if(pMs>now) ntimers.push(setTimeout(()=>sendN(
+      `Time for ${p}, Zano. Allahu Akbar. 🕌`,
+      '',`${p}-m`,[300,100,300,100,300],true),pMs-now));
+  });
+}
+
+function sendN(title,body,tag,vibrate,ri){
+  if(Notification.permission!=='granted')return;
+  navigator.serviceWorker.ready.then(reg=>{
+    if(reg.active) reg.active.postMessage({type:'NOTIFY',title,body,tag,vibrate,ri});
+  }).catch(()=>new Notification(title,{body}));
+}
+
+/* ═══ ICON ═══════════════════════════════════════════════════════════════════ */
+function makeIcon(sz){
+  const c=document.createElement('canvas');c.width=c.height=sz;
+  const g=c.getContext('2d');
+  g.fillStyle='#0C1320';g.fillRect(0,0,sz,sz);
+  g.fillStyle='#C9A455';g.beginPath();g.arc(sz*.5,sz*.48,sz*.32,0,Math.PI*2);g.fill();
+  g.fillStyle='#0C1320';g.beginPath();g.arc(sz*.61,sz*.43,sz*.25,0,Math.PI*2);g.fill();
+  g.fillStyle='#C9A455';g.beginPath();g.arc(sz*.73,sz*.29,sz*.04,0,Math.PI*2);g.fill();
+  return c.toDataURL('image/png');
+}
+
+/* ═══ SERVICE WORKER ═════════════════════════════════════════════════════════ */
+function regSW(){
+  if('serviceWorker' in navigator)
+    navigator.serviceWorker.register('/sw.js').catch(console.error);
+}
+
+/* ═══ INIT ═══════════════════════════════════════════════════════════════════ */
+function init(){
+  document.getElementById('ati').href=makeIcon(180);
+  regSW();render();updCnt();setupNotifUI();
+
+  // Tick every minute
+  setInterval(()=>{
+    updCnt();
+    if(isT(cd)){
+      const nl=document.getElementById('nl');
+      if(nl){const n=new Date();nl.style.top=(n.getHours()+n.getMinutes()/60-S)*PPH+'px';}
+    }
+  },60000);
+
+  // Nav buttons
+  document.getElementById('pb').onclick=()=>{cd=addD(cd,-1);render();};
+  document.getElementById('fwb').onclick=()=>{cd=addD(cd,1);render();};
+
+  // Reschedule when app comes back to foreground
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&Notification.permission==='granted')
+      scheduleNotifs(calcTimes(new Date()));
+  });
+}
+
+init();
+</script>
+</body>
+</html>
